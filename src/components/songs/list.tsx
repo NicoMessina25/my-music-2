@@ -8,11 +8,13 @@ import { ArchiveIcon, ArrowUDownLeftIcon } from "@phosphor-icons/react";
 import { modals } from "@mantine/modals";
 import { useState } from "react";
 import { errorMessage } from "../../api/error";
+import useExportSongs from "./useExportSongs";
 
 export default function SongsList() {
   const navigate = useNavigate();
   const [includeArchived, setIncludeArchived] = useState(false);
   const { songs, refresh, loading } = useSongs(includeArchived);
+  const { exportSongs, loading: exportLoading } = useExportSongs();
 
   const confirmArchive = ({ id, title, artists }: SongView) =>
     modals.openConfirmModal({
@@ -70,6 +72,9 @@ export default function SongsList() {
           onChange={(e) => setIncludeArchived(e.currentTarget.checked)}
           label="Incluir archivadas"
         />
+        <Button onClick={() => exportSongs()} loading={exportLoading}>
+          Exportar CSV
+        </Button>
         <Button onClick={() => navigate("../new")}>Crear</Button>
       </div>
       <DataTable
