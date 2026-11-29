@@ -12,6 +12,8 @@ pub enum AppError {
     NotFound(String),
     #[error("error interno: lock de la base inválido")]
     Lock,
+    #[error(transparent)]
+    Io(#[from] std::io::Error),
 }
 
 #[derive(Serialize)]
@@ -28,6 +30,7 @@ impl Serialize for AppError {
             AppError::Conflict(_) => "conflict",
             AppError::NotFound(_) => "notFound",
             AppError::Lock => "lock",
+            AppError::Io(_) => "io",
         };
 
         ApiAppError {
@@ -100,6 +103,30 @@ mod tests {
         let value = serde_json::to_value(err).unwrap();
 
         assert_eq!(value, json!({ "kind": "db", "message": expected }));
+    }
+
+    #[test]
+    fn serializes_io_with_its_message() {
+        let err = AppError::Io(std::io::Error::other("Disco lleno"));
+
+        let value = serde_json::to_value(err).unwrap();
+
+        assert_eq!(value, json!({ "kind": "io", "message": "Disco lleno" }));
+    }
+
+    #[test]
+    fn question_mark_converts_io_error_into_app_error() {
+        // `#[from]` genera `From<std::io::Error>`, que es lo que usa `?`.
+        fn fails() -> AppResult<()> {
+            Err(std::io::Error::other("Disco lleno"))?
+        }
+
+        let err = fails().unwrap_err();
+
+        let AppError::Io(io) = err else {
+            panic!("se esperaba AppError::Io, llegó: {err:?}");
+        };
+        assert_eq!(io.to_string(), "Disco lleno");
     }
 
     // ───────────── unique_to_conflict ─────────────

@@ -1,4 +1,11 @@
-const KINDS = ["db", "validation", "conflict", "notFound", "lock"] as const;
+const KINDS = [
+  "db",
+  "validation",
+  "conflict",
+  "notFound",
+  "lock",
+  "io",
+] as const;
 
 type AppErrorKind = (typeof KINDS)[number];
 
