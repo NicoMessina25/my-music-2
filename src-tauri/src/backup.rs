@@ -2,7 +2,7 @@ use std::{collections::HashSet, path::Path};
 
 use rusqlite::Connection;
 
-use crate::error::AppResult;
+use crate::{error::AppResult, utils::get_timestamp};
 
 const PREFIX: &str = "mymusic-";
 const DATE_LEN: usize = 15;
@@ -58,11 +58,7 @@ pub enum BackupResult {
 pub fn backup(conn: &Connection, dir: &Path) -> AppResult<BackupResult> {
     std::fs::create_dir_all(dir)?;
 
-    let timestamp: String = conn.query_row(
-        "SELECT strftime('%Y%m%d-%H%M%S', 'now', 'localtime')",
-        [],
-        |q| q.get(0),
-    )?;
+    let timestamp: String = get_timestamp();
 
     let current_backup_name = &format!("{PREFIX}{timestamp}.db");
     let path = &dir.join(current_backup_name);

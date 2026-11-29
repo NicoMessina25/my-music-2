@@ -2,8 +2,10 @@ mod backup;
 mod commands;
 mod db;
 mod error;
+mod export;
 mod model;
 mod repo;
+mod utils;
 
 use std::{path::PathBuf, sync::Mutex};
 use tauri::{Manager, RunEvent};
@@ -46,7 +48,8 @@ pub fn run() {
             commands::song::update_song,
             commands::song::get_song,
             commands::song::archive_song,
-            commands::song::restore_song
+            commands::song::restore_song,
+            commands::export::export_songs_csv,
         ])
         .build(tauri::generate_context!())
         .expect("error while running tauri application")
